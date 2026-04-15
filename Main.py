@@ -95,7 +95,7 @@ class MyGame(arcade.Window):
 
             ground = arcade.Sprite(":resources:images/tiles/grassCenter.png", TILE_SCALING)
             ground.center_x = x
-            ground.center_y = 16  # земля опущена ниже
+            ground.center_y = 16 
             self.wall_list.append(ground)
 
     def on_draw(self):
