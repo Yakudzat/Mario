@@ -17,8 +17,8 @@ ENEMY_SPEED = 2.5
 
 
 class FlyingEnemy(arcade.Sprite):
-    def init(self, image_path, scale=1):
-        super().init(image_path, scale)
+    def __init__(self, image_path, scale=1):
+        super().__init__(image_path, scale)
         self.speed = ENEMY_SPEED
 
     def update(self, delta_time=1 / 60):
@@ -37,8 +37,8 @@ class FlyingEnemy(arcade.Sprite):
 
 
 class MyGame(arcade.Window):
-    def init(self):
-        super().init(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
+    def __init__(self):
+        super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
         self.wall_list = None
         self.player_list = None
         self.enemy_list = None
@@ -47,7 +47,7 @@ class MyGame(arcade.Window):
         self.camera = None
         self.last_generated_x = 0
         self.world_width = 2000
-        self.world_height = self.world_width
+        self.magnifier_clouds = 0
         self.left_pressed = False
         self.right_pressed = False
         arcade.set_background_color(arcade.csscolor.SKY_BLUE)
@@ -91,13 +91,14 @@ class MyGame(arcade.Window):
             if x % 256 == 0:
                 platform = arcade.Sprite(":resources:images/tiles/grassMid.png", TILE_SCALING)
                 platform.center_x = x
-                platform.center_y = 200
+                platform.center_y = 350
                 self.wall_list.append(platform)
 
             ground = arcade.Sprite(":resources:images/tiles/grassCenter.png", TILE_SCALING)
             ground.center_x = x
             ground.center_y = 16
             self.wall_list.append(ground)
+
 
     def on_draw(self):
         self.clear()
@@ -130,16 +131,15 @@ class MyGame(arcade.Window):
             )
 
     def draw_clouds(self):
-
-
-        arcade.draw_ellipse_filled(300, 50, 100, 40, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(340, 40, 80, 30, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(260, 40, 80, 30, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(700, 55, 120, 45, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(750, 50, 90, 35, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(650, 50, 90, 35, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(900, 50, 80, 30, arcade.color.LIGHT_GRAY)
-        arcade.draw_ellipse_filled(930, 30, 60, 25, arcade.color.LIGHT_GRAY)
+        arcade.draw_ellipse_filled(300 + self.magnifier_clouds, SCREEN_HEIGHT - 260, 100, 40, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(340 + self.magnifier_clouds, SCREEN_HEIGHT - 240, 80, 30, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(260 + self.magnifier_clouds, SCREEN_HEIGHT - 240, 80, 30, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(700 + self.magnifier_clouds, SCREEN_HEIGHT - 280, 120, 45, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(750 + self.magnifier_clouds, SCREEN_HEIGHT - 260, 90, 35, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(650 + self.magnifier_clouds, SCREEN_HEIGHT - 260, 90, 35, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(900 + self.magnifier_clouds, SCREEN_HEIGHT - 250, 80, 30, arcade.color.LIGHT_GRAY)
+        arcade.draw_ellipse_filled(930 + self.magnifier_clouds, SCREEN_HEIGHT - 240, 60, 25, arcade.color.LIGHT_GRAY)
+        self.magnifier_clouds += 100
 
     def center_camera_to_player(self):
         self.camera.position = (self.player_sprite.center_x, self.player_sprite.center_y)
@@ -186,4 +186,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-
