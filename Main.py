@@ -17,8 +17,8 @@ ENEMY_SPEED = 2.5
 
 
 class FlyingEnemy(arcade.Sprite):
-    def __init__(self, image_path, scale=1):
-        super().__init__(image_path, scale)
+    def init(self, image_path, scale=1):
+        super().init(image_path, scale)
         self.speed = ENEMY_SPEED
 
     def update(self, delta_time=1 / 60):
@@ -37,8 +37,8 @@ class FlyingEnemy(arcade.Sprite):
 
 
 class MyGame(arcade.Window):
-    def __init__(self):
-        super().__init__(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
+    def init(self):
+        super().init(SCREEN_WIDTH, SCREEN_HEIGHT, SCREEN_TITLE)
         self.wall_list = None
         self.player_list = None
         self.enemy_list = None
@@ -95,7 +95,7 @@ class MyGame(arcade.Window):
 
             ground = arcade.Sprite(":resources:images/tiles/grassCenter.png", TILE_SCALING)
             ground.center_x = x
-            ground.center_y = 16 
+            ground.center_y = 16
             self.wall_list.append(ground)
 
     def on_draw(self):
@@ -181,5 +181,6 @@ def main():
     arcade.run()
 
 
-if __name__ == "__main__":
+if name == "main":
     main()
+
