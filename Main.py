@@ -47,6 +47,7 @@ class MyGame(arcade.Window):
         self.camera = None
         self.last_generated_x = 0
         self.world_width = 2000
+        self.world_height = self.world_width
         self.left_pressed = False
         self.right_pressed = False
         arcade.set_background_color(arcade.csscolor.SKY_BLUE)
@@ -90,7 +91,7 @@ class MyGame(arcade.Window):
             if x % 256 == 0:
                 platform = arcade.Sprite(":resources:images/tiles/grassMid.png", TILE_SCALING)
                 platform.center_x = x
-                platform.center_y = 350
+                platform.center_y = 200
                 self.wall_list.append(platform)
 
             ground = arcade.Sprite(":resources:images/tiles/grassCenter.png", TILE_SCALING)
@@ -129,14 +130,16 @@ class MyGame(arcade.Window):
             )
 
     def draw_clouds(self):
-        arcade.draw_ellipse_filled(300, SCREEN_HEIGHT - 60, 100, 40, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(340, SCREEN_HEIGHT - 40, 80, 30, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(260, SCREEN_HEIGHT - 40, 80, 30, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(700, SCREEN_HEIGHT - 80, 120, 45, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(750, SCREEN_HEIGHT - 60, 90, 35, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(650, SCREEN_HEIGHT - 60, 90, 35, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(900, SCREEN_HEIGHT - 50, 80, 30, arcade.color.LIGHT_GRAY)
-        arcade.draw_ellipse_filled(930, SCREEN_HEIGHT - 40, 60, 25, arcade.color.LIGHT_GRAY)
+
+
+        arcade.draw_ellipse_filled(300, 50, 100, 40, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(340, 40, 80, 30, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(260, 40, 80, 30, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(700, 55, 120, 45, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(750, 50, 90, 35, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(650, 50, 90, 35, arcade.color.WHITE)
+        arcade.draw_ellipse_filled(900, 50, 80, 30, arcade.color.LIGHT_GRAY)
+        arcade.draw_ellipse_filled(930, 30, 60, 25, arcade.color.LIGHT_GRAY)
 
     def center_camera_to_player(self):
         self.camera.position = (self.player_sprite.center_x, self.player_sprite.center_y)
@@ -181,6 +184,6 @@ def main():
     arcade.run()
 
 
-if name == "main":
+if __name__ == "__main__":
     main()
 
