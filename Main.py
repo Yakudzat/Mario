@@ -15,6 +15,14 @@ GRAVITY = 0.7
 
 ENEMY_SPEED = 2.5
 
+LEVEL_WIDTH = 2000
+
+LEVELS = [
+    [(300, 80), (600, 80), (900, 80), (1200, 80), (1500, 80), (1800, 80)],
+    [(200, 120), (500, 120), (800, 120), (1100, 120), (1400, 120), (1700, 120)],
+    [(400, 160), (700, 160), (1000, 160), (1300, 160), (1600, 160), (1900, 160)],
+]
+
 
 class Cloud(arcade.Sprite):
     def __init__(self, scale):
@@ -27,17 +35,11 @@ class FlyingEnemy(arcade.Sprite):
         self.speed = ENEMY_SPEED
         self.target = None
 
-    def update(self, delta_time=1 / 60):
+    def update(self, delta_time=1/60):
         if self.target:
-            start_x = self.center_x
-            start_y = self.center_y
-            dest_x = self.target.center_x
-            dest_y = self.target.center_y
-
-            x_diff = dest_x - start_x
-            y_diff = dest_y - start_y
-            angle = math.atan2(y_diff, x_diff)
-
+            dx = self.target.center_x - self.center_x
+            dy = self.target.center_y - self.center_y
+            angle = math.atan2(dy, dx)
             self.center_x += self.speed * math.cos(angle)
             self.center_y += self.speed * math.sin(angle)
 
@@ -52,11 +54,13 @@ class MyGame(arcade.Window):
         self.player_sprite = None
         self.physics_engine = None
         self.camera = None
-        self.last_generated_x = 0
-        self.world_width = 2000
         self.left_pressed = False
         self.right_pressed = False
         arcade.set_background_color(arcade.csscolor.SKY_BLUE)
+
+        self.current_level = 0
+        self.level_start_x = 0
+        self.next_level_x = LEVEL_WIDTH
 
     def setup(self):
         self.camera = arcade.camera.Camera2D()
@@ -74,7 +78,8 @@ class MyGame(arcade.Window):
         self.player_sprite.center_y = 256
         self.player_list.append(self.player_sprite)
 
-        self.generate_world(0, self.world_width)
+        self.generate_level(self.current_level, self.level_start_x)
+        self.generate_clouds(0, LEVEL_WIDTH * 3)
 
         self.physics_engine = arcade.PhysicsEnginePlatformer(
             self.player_sprite, self.wall_list, GRAVITY
@@ -92,28 +97,46 @@ class MyGame(arcade.Window):
         enemy2.target = self.player_sprite
         self.enemy_list.append(enemy2)
 
-    def generate_world(self, start_x, end_x):
-        step = 64
-        for x in range(int(start_x) - 64, int(end_x) + 128, step):
-            if x % 256 == 0:
-                platform = arcade.Sprite(":resources:images/tiles/grassMid.png", TILE_SCALING)
-                platform.center_x = x
-                platform.center_y = 350
-                self.wall_list.append(platform)
+    def generate_level(self, level_index, start_x):
+        for x in range(int(start_x) - 64, int(start_x) + LEVEL_WIDTH + 128, 64):
+            ground_top = arcade.Sprite(":resources:images/tiles/grassCenter.png", TILE_SCALING)
+            ground_top.center_x = x
+            ground_top.center_y = 16
+            self.wall_list.append(ground_top)
 
-            ground = arcade.Sprite(":resources:images/tiles/grassCenter.png", TILE_SCALING)
-            ground.center_x = x
-            ground.center_y = 16
-            self.wall_list.append(ground)
+            ground_mid = arcade.Sprite(":resources:images/tiles/grassCenter.png", TILE_SCALING)
+            ground_mid.center_x = x
+            ground_mid.center_y = -48
+            self.wall_list.append(ground_mid)
 
+            ground_bottom = arcade.Sprite(":resources:images/tiles/grassCenter.png", TILE_SCALING)
+            ground_bottom.center_x = x
+            ground_bottom.center_y = -112
+            self.wall_list.append(ground_bottom)
+
+        for x, y in LEVELS[level_index]:
+            platform = arcade.Sprite(":resources:images/tiles/grassMid.png", TILE_SCALING)
+            platform.center_x = start_x + x
+            platform.center_y = y
+            self.wall_list.append(platform)
+
+    def generate_clouds(self, start_x, end_x):
         cloud_scale = 0.1
-        cloud_x = start_x + random.randint(0, 200)
-        while cloud_x < end_x:
+        x = start_x + random.randint(0, 200)
+        while x < end_x:
             cloud = Cloud(cloud_scale)
-            cloud.center_x = cloud_x
+            cloud.center_x = x
             cloud.center_y = random.randint(SCREEN_HEIGHT - 200, SCREEN_HEIGHT - 50)
             self.cloud_list.append(cloud)
-            cloud_x += random.randint(200, 400)
+            x += random.randint(200, 400)
+
+    def clean_old_objects(self, player_x):
+        for wall in self.wall_list:
+            if wall.center_x < player_x - SCREEN_WIDTH * 2:
+                wall.remove_from_sprite_lists()
+        for cloud in self.cloud_list:
+            if cloud.center_x < player_x - SCREEN_WIDTH * 2:
+                cloud.remove_from_sprite_lists()
 
     def on_draw(self):
         self.clear()
@@ -124,7 +147,7 @@ class MyGame(arcade.Window):
         self.enemy_list.draw()
 
     def center_camera_to_player(self):
-        self.camera.position = (self.player_sprite.center_x, self.player_sprite.center_y + 250)
+        self.camera.position = (self.player_sprite.center_x, self.player_sprite.center_y + 150)
 
     def on_update(self, delta_time):
         self.physics_engine.update()
@@ -138,14 +161,14 @@ class MyGame(arcade.Window):
 
         self.enemy_list.update()
 
-        if self.player_sprite.center_x > self.last_generated_x - 500:
-            self.last_generated_x += 1000
-            self.generate_world(self.last_generated_x, self.last_generated_x + 1000)
+        if self.player_sprite.center_x > self.next_level_x - 500:
+            self.current_level = (self.current_level + 1) % len(LEVELS)
+            self.level_start_x = self.next_level_x
+            self.next_level_x += LEVEL_WIDTH
+            self.generate_level(self.current_level, self.level_start_x)
+            self.generate_clouds(self.level_start_x, self.level_start_x + LEVEL_WIDTH)
 
-        for cloud in self.cloud_list:
-            if cloud.center_x < self.player_sprite.center_x - SCREEN_WIDTH * 2:
-                cloud.remove_from_sprite_lists()
-
+        self.clean_old_objects(self.player_sprite.center_x)
         self.center_camera_to_player()
 
     def on_key_press(self, key, modifiers):
