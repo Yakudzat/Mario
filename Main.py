@@ -1,6 +1,6 @@
 import arcade
-import random
 import math
+import random
 
 SCREEN_WIDTH = 1000
 SCREEN_HEIGHT = 650
@@ -16,10 +16,16 @@ GRAVITY = 0.7
 ENEMY_SPEED = 2.5
 
 
+class Cloud(arcade.Sprite):
+    def __init__(self, scale):
+        super().__init__("images/CloudSprite.png", scale=scale)
+
+
 class FlyingEnemy(arcade.Sprite):
     def __init__(self, image_path, scale=1):
         super().__init__(image_path, scale)
         self.speed = ENEMY_SPEED
+        self.target = None
 
     def update(self, delta_time=1 / 60):
         if self.target:
@@ -42,12 +48,12 @@ class MyGame(arcade.Window):
         self.wall_list = None
         self.player_list = None
         self.enemy_list = None
+        self.cloud_list = None
         self.player_sprite = None
         self.physics_engine = None
         self.camera = None
         self.last_generated_x = 0
         self.world_width = 2000
-        self.magnifier_clouds = 0
         self.left_pressed = False
         self.right_pressed = False
         arcade.set_background_color(arcade.csscolor.SKY_BLUE)
@@ -58,6 +64,7 @@ class MyGame(arcade.Window):
         self.wall_list = arcade.SpriteList()
         self.enemy_list = arcade.SpriteList()
         self.player_list = arcade.SpriteList()
+        self.cloud_list = arcade.SpriteList()
 
         self.player_sprite = arcade.Sprite(
             ":resources:images/animated_characters/female_adventurer/femaleAdventurer_idle.png",
@@ -99,50 +106,25 @@ class MyGame(arcade.Window):
             ground.center_y = 16
             self.wall_list.append(ground)
 
+        cloud_scale = 0.1
+        cloud_x = start_x + random.randint(0, 200)
+        while cloud_x < end_x:
+            cloud = Cloud(cloud_scale)
+            cloud.center_x = cloud_x
+            cloud.center_y = random.randint(SCREEN_HEIGHT - 200, SCREEN_HEIGHT - 50)
+            self.cloud_list.append(cloud)
+            cloud_x += random.randint(200, 400)
 
     def on_draw(self):
         self.clear()
-        self.draw_rainbow()
-        self.draw_clouds()
         self.camera.use()
+        self.cloud_list.draw()
         self.wall_list.draw()
         self.player_list.draw()
         self.enemy_list.draw()
 
-    def draw_rainbow(self):
-        colors = [
-            arcade.color.RED,
-            arcade.color.ORANGE,
-            arcade.color.YELLOW,
-            arcade.color.GREEN,
-            arcade.color.BLUE,
-            arcade.color.INDIGO,
-            arcade.color.VIOLET
-        ]
-        center_x = 200
-        center_y = SCREEN_HEIGHT - 100
-        radius = 150
-        thickness = 8
-        for i, color in enumerate(colors):
-            arcade.draw_arc_outline(
-                center_x, center_y,
-                radius + i * thickness, radius + i * thickness,
-                color, 0, 180, thickness, tilt_angle=0
-            )
-
-    def draw_clouds(self):
-        arcade.draw_ellipse_filled(300 + self.magnifier_clouds, SCREEN_HEIGHT - 260, 100, 40, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(340 + self.magnifier_clouds, SCREEN_HEIGHT - 240, 80, 30, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(260 + self.magnifier_clouds, SCREEN_HEIGHT - 240, 80, 30, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(700 + self.magnifier_clouds, SCREEN_HEIGHT - 280, 120, 45, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(750 + self.magnifier_clouds, SCREEN_HEIGHT - 260, 90, 35, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(650 + self.magnifier_clouds, SCREEN_HEIGHT - 260, 90, 35, arcade.color.WHITE)
-        arcade.draw_ellipse_filled(900 + self.magnifier_clouds, SCREEN_HEIGHT - 250, 80, 30, arcade.color.LIGHT_GRAY)
-        arcade.draw_ellipse_filled(930 + self.magnifier_clouds, SCREEN_HEIGHT - 240, 60, 25, arcade.color.LIGHT_GRAY)
-        self.magnifier_clouds += 100
-
     def center_camera_to_player(self):
-        self.camera.position = (self.player_sprite.center_x, self.player_sprite.center_y)
+        self.camera.position = (self.player_sprite.center_x, self.player_sprite.center_y + 250)
 
     def on_update(self, delta_time):
         self.physics_engine.update()
@@ -159,6 +141,10 @@ class MyGame(arcade.Window):
         if self.player_sprite.center_x > self.last_generated_x - 500:
             self.last_generated_x += 1000
             self.generate_world(self.last_generated_x, self.last_generated_x + 1000)
+
+        for cloud in self.cloud_list:
+            if cloud.center_x < self.player_sprite.center_x - SCREEN_WIDTH * 2:
+                cloud.remove_from_sprite_lists()
 
         self.center_camera_to_player()
 
